@@ -27,6 +27,12 @@ class TurnstileListener
    */
   public function handle(FormSubmitted $event)
   {
+    // fake submissions generated in the control panel (local/testing only) have
+    // no visitor behind them, so there is no token to verify
+    if ((app()->isLocal() || app()->runningUnitTests()) && $event->submission->get('_fake')) {
+      return;
+    }
+
     $handle = $this->turnstileField($event->submission->form()->blueprint());
 
     if ($handle === null) {
